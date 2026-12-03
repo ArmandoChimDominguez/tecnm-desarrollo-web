@@ -65,58 +65,6 @@ def listar_libros():
 * ☑ El preflight autoriza el método → HTTP 200.
 * ☑ Un origen desconocido no recibe permiso → HTTP 200.
 * ☑ Se usa el middleware CORS (CORSMiddleware).
-origen autorizado recibe permiso<br>✅ 02. El preflight autoriza el método<br>✅ 03. Un origen desconocido no recibe permiso<br>------------------------------------------------------------------------------<br>RESULTADO: 3/3 casos correctos. ¡Resultado logrado!<br><br>
-<br>from verificar import revisar_archivo, resumen<br><br>resultados = []<br>resultados.append(revisar_archivo("app.py", exigir=["CORSMiddleware"], descripcion="Se usa el middleware CORS"))<br>resumen(resultados)<br><br>     
-✅ Se usa el middleware CORS<br>------------------------------------------------------------------------------<br>RESULTADO: 1/1 comprobaciones correctas. ¡Resultado logrado!
-<br>
-Responde con tus palabras
-<em class="SmM2b3hW" data-lexical-text="true">¿Qué resultado te costó más alcanzar y por qué?</em>
-El resultado que más me costó fue asegurarme de que el origen desconocido no recibiera permiso. Al principio usaba <code spellcheck="false" data-lexical-text="true">allow_origins=["*"]</code>, lo que permitía cualquier origen y el test fallaba. Tuve que entender que la lista blanca debe ser explícita y que <code spellcheck="false" data-lexical-text="true">CORSMiddleware</code> solo agrega el header <code spellcheck="false" data-lexical-text="true">access-control-allow-origin</code> si el origen está en la lista.
-<em class="SmM2b3hW" data-lexical-text="true">¿Qué decisión de diseño tomaste que no estaba escrita en el contrato?</em>
-Decidí usar <code spellcheck="false" data-lexical-text="true">allow_credentials=True</code> en la configuración de CORS. Aunque el contrato no lo pedía explícitamente, es importante si en el futuro se usan cookies o tokens de autenticación, ya que el navegador necesita saber que puede enviar credenciales. Es una buena práctica de seguridad.
-<em class="SmM2b3hW" data-lexical-text="true">¿Qué error detectó la verificación que tú no habías previsto?</em>
-La verificación detectó que el preflight OPTIONS debía responder con el header <code spellcheck="false" data-lexical-text="true">access-control-allow-methods</code> que incluyera <code spellcheck="false" data-lexical-text="true">POST</code>. Al principio no había configurado los métodos correctamente, por lo que el navegador no permitía la petición POST. Lo corregí agregando <code spellcheck="false" data-lexical-text="true">allow_methods=["GET", "POST", "OPTIONS"]</code> en el middleware.
-
-
-
-
-## 🖥️ Salida de la Verificación
- 
-```text
-==============================================================================
-VERIFICACIÓN DEL RESULTADO · 3 casos · app.py
-==============================================================================
- 
-✅ 01. El origen autorizado recibe permiso
-✅ 02. El preflight autoriza el método
-✅ 03. Un origen desconocido no recibe permiso
- 
-------------------------------------------------------------------------------
-RESULTADO: 3/3 casos correctos. ¡Resultado logrado!
- 
- 
-from verificar import revisar_archivo, resumen
- 
-resultados = []
-resultados.append(revisar_archivo("app.py", exigir=["CORSMiddleware"], descripcion="Se usa el middleware CORS"))
-resumen(resultados)
- 
-✅ Se usa el middleware CORS
- 
-------------------------------------------------------------------------------
-RESULTADO: 1/1 comprobaciones correctas. ¡Resultado logrado!
-```
-
-Responde con tus palabras
-<em class="SmM2b3hW" data-lexical-text="true">¿Qué resultado te costó más alcanzar y por qué?</em>
-El resultado que más me costó fue asegurarme de que el origen desconocido no recibiera permiso. Al principio usaba <code spellcheck="false" data-lexical-text="true">allow_origins=["*"]</code>, lo que permitía cualquier origen y el test fallaba. Tuve que entender que la lista blanca debe ser explícita y que <code spellcheck="false" data-lexical-text="true">CORSMiddleware</code> solo agrega el header <code spellcheck="false" data-lexical-text="true">access-control-allow-origin</code> si el origen está en la lista.
-<em class="SmM2b3hW" data-lexical-text="true">¿Qué decisión de diseño tomaste que no estaba escrita en el contrato?</em>
-Decidí usar <code spellcheck="false" data-lexical-text="true">allow_credentials=True</code> en la configuración de CORS. Aunque el contrato no lo pedía explícitamente, es importante si en el futuro se usan cookies o tokens de autenticación, ya que el navegador necesita saber que puede enviar credenciales. Es una buena práctica de seguridad.
-<em class="SmM2b3hW" data-lexical-text="true">¿Qué error detectó la verificación que tú no habías previsto?</em>
-La verificación detectó que el preflight OPTIONS debía responder con el header <code spellcheck="false" data-lexical-text="true">access-control-allow-methods</code> que incluyera <code spellcheck="false" data-lexical-text="true">POST</code>. Al principio no había configurado los métodos correctamente, por lo que el navegador no permitía la petición POST. Lo corregí agregando <code spellcheck="false" data-lexical-text="true">allow_methods=["GET", "POST", "OPTIONS"]</code> en el middleware.
-
-
-
 
 ## 🖥️ Salida de la Verificación
  
@@ -162,11 +110,8 @@ El resultado que más me costó fue asegurar que los orígenes no autorizados no
 ### ¿Qué decisión de diseño tomaste que no estaba escrita en el contrato?
  
 Decidí habilitar `allow_credentials=True` en la configuración de `CORSMiddleware`. Aunque el contrato no lo requería explícitamente, consideré que era una buena práctica para futuras ampliaciones de la aplicación que pudieran utilizar cookies de sesión o mecanismos de autenticación. De esta forma, la API queda preparada para trabajar con credenciales de manera segura desde los orígenes autorizados.
- 
-### ¿Qué error detectó la verificación que tú no habías previsto?
- 
-La verificación detectó que las solicitudes de tipo **preflight (OPTIONS)** debían incluir correctamente el encabezado `access-control-allow-methods` permitiendo el método `POST`. Inicialmente no había configurado adecuadamente los métodos autorizados, por lo que el navegador bloqueaba las peticiones antes de que llegaran al servidor. Lo corregí agregando `allow_methods=["GET", "POST", "OPTIONS"]` en la configuración del middleware, asegurando que las solicitudes preflight se resolvieran correctamente y que los clientes pudieran realizar peticiones válidas desde los orígenes autorizados.
- 
----
+
+ ### ¿Qué error detectó la verificación que tú no habías previsto?
+La verificación detectó que las solicitudes de tipo preflight (OPTIONS) debían incluir correctamente el encabezado access-control-allow-methods permitiendo el método POST. Al principio no había configurado adecuadamente los métodos autorizados, por lo que el navegador bloqueaba las peticiones antes de que llegaran al servidor. Lo corregí agregando allow_methods=["GET", "POST", "OPTIONS"] en la configuración del middleware, asegurando que las solicitudes preflight se resolvieran correctamente y que los clientes pudieran realizar peticiones válidas desde los orígenes autorizados.
  
 **Firma digital:** https://github.com/ArmandoChimDominguez
