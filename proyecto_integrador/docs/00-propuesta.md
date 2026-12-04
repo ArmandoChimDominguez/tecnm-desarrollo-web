@@ -1,19 +1,18 @@
 # Propuesta del Proyecto Integrador
 
 **Curso:** Desarrollo de Aplicaciones Web (DAB-2201)  
-**Equipo:** Armando Chim Dominguez y Pedro Pablo Pool Che
+**Equipo:** [Nombre 1] y [Nombre 2]  
 **Dominio elegido:** [Tablero → Tarea | Espacio → Reserva | Categoría → Gasto]  
 **Repositorio:** [enlace]  
-**Fecha:** [01/11/2026]
+**Fecha:** [DD/MM/AAAA]
 
 > Entrega: **sesión 4**, antes de la clase. Extensión máxima: 2 páginas.
 
 ---
 
 ## 1. Problema y usuario
-El proyecto consiste en desarrollar una aplicación web para organizar y dar seguimiento a problemas relacionados con los servicios públicos de una comunidad, como baches, luminarias dañadas y acumulación de basura.
 
-Está dirigido a ciudadanos que necesitan registrar este tipo de situaciones y a administradores encargados de organizar la atención de los reportes. Su objetivo es facilitar el registro, consulta y seguimiento de los problemas para mantener una mejor organización de las incidencias.
+[¿Qué problema resuelve? ¿Quién lo usaría? ¿Por qué es útil? 3–5 líneas.]
 
 ## 2. Entidades
 
@@ -30,12 +29,8 @@ Está dirigido a ciudadanos que necesitan registrar este tipo de situaciones y a
 | Campo | Tipo | Obligatorio | Regla |
 | :--- | :--- | :---: | :--- |
 | id | entero | sí | generado por el servidor |
-| tablero_id | entero | sí | llave foránea |
-| titulo | texto | sí | entre 5 y 100 caracteres |
-| descripcion | texto | sí | entre 10 y 500 caracteres |
-| categoria | texto | sí | baches, alumbrado o basura |
-| ubicacion | texto | sí | entre 5 y 150 caracteres |
-| estado | texto | sí | pendiente, en_progreso o resuelta |
+| [padre]_id | entero | sí | llave foránea |
+| [campo] | [tipo] | [sí/no] | [regla] |
 
 ### Usuario
 
@@ -46,7 +41,7 @@ Está dirigido a ciudadanos que necesitan registrar este tipo de situaciones y a
 | password_hash | texto | nunca se devuelve |
 | rol | texto | `user` o `admin` |
 
-**Relación:** Tablero 1 → N Tarea. Un tablero puede contener varias tareas relacionadas con problemas de servicios públicos.
+**Relación:** [Entidad principal] 1 → N [Entidad secundaria].
 
 ## 3. Endpoints
 
