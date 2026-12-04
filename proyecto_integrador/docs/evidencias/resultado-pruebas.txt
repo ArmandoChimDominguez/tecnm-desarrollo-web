@@ -48,4 +48,4 @@ tests/test_hito3.py: 12 warnings
     util.warn_deprecated(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================= 30 passed, 31 warnings in 2.41s ========================
+======================= 30 passed, 31 warnings in 6.15s ========================
