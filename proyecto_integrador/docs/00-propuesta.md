@@ -1,18 +1,19 @@
 # Propuesta del Proyecto Integrador
 
 **Curso:** Desarrollo de Aplicaciones Web (DAB-2201)  
-**Equipo:** [Nombre 1] y [Nombre 2]  
+**Equipo:** Armando Chim Dominguez y Pedro Pablo Pool Che
 **Dominio elegido:** [Tablero → Tarea | Espacio → Reserva | Categoría → Gasto]  
 **Repositorio:** [enlace]  
-**Fecha:** [DD/MM/AAAA]
+**Fecha:** [01/11/2026]
 
 > Entrega: **sesión 4**, antes de la clase. Extensión máxima: 2 páginas.
 
 ---
 
 ## 1. Problema y usuario
+El proyecto consiste en desarrollar una aplicación web para organizar y dar seguimiento a problemas relacionados con los servicios públicos de una comunidad, como baches, luminarias dañadas y acumulación de basura.
 
-[¿Qué problema resuelve? ¿Quién lo usaría? ¿Por qué es útil? 3–5 líneas.]
+Está dirigido a ciudadanos que necesitan registrar este tipo de situaciones y a administradores encargados de organizar la atención de los reportes. Su objetivo es facilitar el registro, consulta y seguimiento de los problemas para mantener una mejor organización de las incidencias.
 
 ## 2. Entidades
 
@@ -29,8 +30,12 @@
 | Campo | Tipo | Obligatorio | Regla |
 | :--- | :--- | :---: | :--- |
 | id | entero | sí | generado por el servidor |
-| [padre]_id | entero | sí | llave foránea |
-| [campo] | [tipo] | [sí/no] | [regla] |
+| tablero_id | entero | sí | llave foránea |
+| titulo | texto | sí | entre 5 y 100 caracteres |
+| descripcion | texto | sí | entre 10 y 500 caracteres |
+| categoria | texto | sí | baches, alumbrado o basura |
+| ubicacion | texto | sí | entre 5 y 150 caracteres |
+| estado | texto | sí | pendiente, en_progreso o resuelta |
 
 ### Usuario
 
@@ -41,7 +46,7 @@
 | password_hash | texto | nunca se devuelve |
 | rol | texto | `user` o `admin` |
 
-**Relación:** [Entidad principal] 1 → N [Entidad secundaria].
+**Relación:** Tablero 1 → N Tarea. Un tablero puede contener varias tareas relacionadas con problemas de servicios públicos.
 
 ## 3. Endpoints
 
