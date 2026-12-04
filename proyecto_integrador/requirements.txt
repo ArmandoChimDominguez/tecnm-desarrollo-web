@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+pydantic
+jinja2
+bcrypt
+PyJWT
+SQLAlchemy>=2.0
+alembic
+python-dotenv
+pytest
+httpx

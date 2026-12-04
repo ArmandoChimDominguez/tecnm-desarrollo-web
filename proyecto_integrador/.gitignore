@@ -1,0 +1,11 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.idea/
+.vscode/
+.pytest_cache/
+# Hito 3: la base de datos local no se sube
+*.db
+*.sqlite3
