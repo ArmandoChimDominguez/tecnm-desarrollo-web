@@ -100,17 +100,6 @@ def panel_admin(payload: dict = Depends(verificar_admin)):
 * ☑ Respuestas semánticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
 * ☑ No existen respuestas HTTP `500 Internal Server Error` no capturadas.
 * ☑ Encabezados `Content-Type: application/json` correctamente configurados.
-===============================
-✅ 01. El administrador obtiene su token
-✅ 02. El usuario normal obtiene su token
-✅ 03. El admin entra al panel
-✅ 04. El usuario normal recibe 403
-✅ 05. Sin token recibe 401
-✅ 06. El perfil funciona para el usuario normal
-------------------------------------------------------------------------------
-RESULTADO: 6/6 casos correctos. ¡Resultado logrado!
-
-
 
 
 # ✅ Verificación del resultado
