@@ -25,31 +25,42 @@
 | **Especificación (E)** | Manejador de respuestas JSON y renderizado en DOM |
 | **Output (O)** | Solo código modular, esquemas Pydantic/DTO y códigos HTTP semánticos |
 
-### 2.2 Prompt Estructurado
-```text"Actúa como experto en JavaScript. Necesito un cliente que consuma una API de libros. Usa `async/await` y `fetch`. Valida `response.ok` antes de parsear el JSON. Envía el token en el header `Authorization: Bearer`. Usa `JSON.stringify` para el cuerpo del POST. Renderiza los resultados en el elemento con id `lista`."
+## 2.2 Prompt Estructurado
+
+```text
+Actúa como experto en JavaScript. Necesito un cliente que consuma una API de libros. Usa `async/await` y `fetch`. Valida `response.ok` antes de parsear el JSON. Envía el token en el header `Authorization: Bearer`. Usa `JSON.stringify` para el cuerpo del POST. Renderiza los resultados en el elemento con id `lista`.
 ```
 
 ---
 
 ## 3. Código Devuelto por el Modelo
-```python
-# Código devuelto por el LLM
-// app.js
+
+### `app.js`
+
+```javascript
 const API_URL = "/api/libros";
 const TOKEN = "token_de_prueba";
 
 async function obtenerLibros() {
     const respuesta = await fetch(API_URL, {
-        headers: { "Authorization": `Bearer ${TOKEN}` }
+        headers: {
+            "Authorization": `Bearer ${TOKEN}`
+        }
     });
-    if (!respuesta.ok) throw new Error(`Error HTTP: ${respuesta.status}`);
+
+    if (!respuesta.ok) {
+        throw new Error(`Error HTTP: ${respuesta.status}`);
+    }
+
     const data = await respuesta.json();
     return data.libros;
 }
 
 function renderizarLibros(libros) {
     const lista = document.getElementById("lista");
+
     lista.innerHTML = "";
+
     libros.forEach(libro => {
         const li = document.createElement("li");
         li.textContent = `${libro.titulo} — ${libro.anio}`;
@@ -68,7 +79,6 @@ async function init() {
 
 init();
 ```
-
 ---
 
 ## 4. Fase 3: El Auditor (Resultados del Test Harness HTTP)
