@@ -261,4 +261,4 @@ Decidí usar SQLite con `sqlite3` puro para la persistencia en lugar de una list
 La verificación detectó que el cliente SPA debía estar presente y consumir la API. Al principio solo había creado `app.py` y olvidé los archivos `index.html` y `app.js`. Los agregué con un `fetch` básico y el header `Authorization` para cumplir con el criterio de frontend.
 
 ---
-**Firma digital:** [[Usuario de GitHub]](https://github.com/ArmandoChimDominguez)
+**Firma digital:** https://github.com/ArmandoChimDominguez
