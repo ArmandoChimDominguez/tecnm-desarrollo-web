@@ -115,6 +115,8 @@ RESULTADO: 4/4 casos correctos. ¡Resultado logrado!
 ### Reporte Crítico
 *¿Qué código de estado HTTP o falla de seguridad omitió la IA y cómo lo corregiste?*
 > Al revisar mi código, comprobé que era importante manejar las peticiones incorrectas. Verifiqué que mi servidor respondiera con el código HTTP 422 cuando recibía un JSON mal formado y con el código HTTP 405 cuando se utilizaba un método no permitido. Para cumplir con estos requisitos, utilicé Pydantic para validar los datos y definí la ruta /api/eco únicamente para aceptar peticiones POST. Así comprobé que mi API respondiera correctamente ante estos casos.
+>
+> Al definir explícitamente el decorador @app.post("/api/eco"), FastAPI rechaza automáticamente cualquier otro método (como GET o PUT) con un código 405 Method Not Allowed. También usé Pydantic con el modelo EcoRequest para asegurar que el JSON mal formado devuelva un 422 sin tumbar el servidor.
 
 ---
 **Firma digital:** https://github.com/ArmandoChimDominguez
