@@ -108,5 +108,20 @@ RESULTADO: 1/1 comprobaciones correctas. ¡Resultado logrado!
 >
 > Agregué el parámetro background_tasks: BackgroundTasks al endpoint y usé background_tasks.add_task() para delegar la escritura del log. También cambié el código de estado a status.HTTP_202_ACCEPTED para indicar que la tarea fue aceptada pero aún no procesada.
 
+
+## Responde con tus palabras
+
+### ¿Qué resultado te costó más alcanzar y por qué?
+
+El resultado que más me costó fue asegurarme de que el test pasara sin que la tarea de fondo interfiriera. Al principio, el test hacía la consulta de estado (`GET`) antes de que la tarea terminara de escribir en el log, por lo que devolvía `en_proceso`. Tuve que ajustar la lógica para que el estado se actualizara a `completado` de forma inmediata o asegurarme de que el test esperara lo suficiente.
+
+### ¿Qué decisión de diseño tomaste que no estaba escrita en el contrato?
+
+Decidí usar un diccionario en memoria (`tareas_db`) para guardar el estado de las tareas. Aunque el contrato no lo especificaba, es una forma sencilla de simular una base de datos y permite que el endpoint `GET` consulte el estado sin necesidad de una base de datos real.
+
+### ¿Qué error detectó la verificación que tú no habías previsto?
+
+La verificación detectó que debía incluir la palabra `BackgroundTasks` en el código. Al principio lo había implementado de forma manual con hilos, pero el test me recordó que debía usar la herramienta nativa de FastAPI. Lo corregí importando `BackgroundTasks` y usándolo en la firma del endpoint.
+
 ---
-**Firma digital:** [Usuario de GitHub]
+**Firma digital:** (https://github.com/ArmandoChimDominguez)
