@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reporte Ciudadano</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="barra">
+    <div>
+      <h1>Reporte Ciudadano</h1>
+      <p class="sub">Problemas de tu colonia, con seguimiento hasta resolverse</p>
+    </div>
+    <div id="sesion" class="sesion" hidden>
+      <span id="quien"></span>
+      <button id="salir" type="button" class="secundario">Salir</button>
+    </div>
+  </header>
+
+  <!-- Mensajes para el usuario: éxito, 401, 403, 422, 404, 409 -->
+  <div id="aviso" class="aviso" role="alert" hidden></div>
+
+  <!-- ========== Vista: acceso ========== -->
+  <main id="vista-acceso" class="acceso" hidden>
+    <section class="tarjeta">
+      <h2 id="titulo-acceso">Iniciar sesión</h2>
+      <form id="form-acceso" novalidate>
+        <label>Usuario
+          <input id="acceso-usuario" name="usuario" autocomplete="username" required minlength="3" maxlength="30">
+        </label>
+        <label>Contraseña
+          <input id="acceso-password" name="password" type="password" autocomplete="current-password" required minlength="6" maxlength="72">
+        </label>
+        <button type="submit" id="boton-acceso">Entrar</button>
+      </form>
+      <p class="ayuda">
+        <span id="texto-cambio">¿No tienes cuenta?</span>
+        <button type="button" id="cambiar-modo" class="enlace">Regístrate</button>
+      </p>
+    </section>
+  </main>
+
+  <!-- ========== Vista: aplicación ========== -->
+  <main id="vista-app" class="app" hidden>
+    <!-- Columna izquierda: tableros (zonas) -->
+    <section class="tarjeta columna">
+      <h2>Tableros <small>(zonas)</small></h2>
+      <form id="form-buscar" class="fila">
+        <input id="buscar-texto" type="search" placeholder="Buscar zona…" maxlength="60">
+        <button type="submit" class="secundario">Buscar</button>
+      </form>
+      <ul id="lista-tableros" class="lista"></ul>
+      <p id="sin-tableros" class="vacio" hidden>Todavía no hay tableros. Crea el primero.</p>
+
+      <h3>Nuevo tablero</h3>
+      <form id="form-tablero">
+        <label>Nombre
+          <input id="tablero-nombre" required minlength="3" maxlength="60" placeholder="Colonia Centro">
+        </label>
+        <label>Descripción <small>(opcional)</small>
+          <input id="tablero-descripcion" maxlength="250">
+        </label>
+        <button type="submit">Crear tablero</button>
+      </form>
+    </section>
+
+    <!-- Columna derecha: tareas (reportes) del tablero seleccionado -->
+    <section class="tarjeta columna ancha">
+      <div id="sin-seleccion" class="vacio">Selecciona un tablero para ver sus reportes.</div>
+
+      <div id="detalle-tablero" hidden>
+        <div class="encabezado">
+          <h2 id="nombre-tablero"></h2>
+          <label class="filtro">Estado
+            <select id="filtro-estado">
+              <option value="">Todos</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="en_progreso">En progreso</option>
+              <option value="resuelta">Resuelta</option>
+            </select>
+          </label>
+        </div>
+        <ul id="lista-tareas" class="lista tareas"></ul>
+        <p id="sin-tareas" class="vacio" hidden>Este tablero no tiene reportes.</p>
+
+        <h3>Nuevo reporte</h3>
+        <form id="form-tarea" class="rejilla">
+          <label>Título
+            <input id="tarea-titulo" required minlength="5" maxlength="100" placeholder="Bache en avenida principal">
+          </label>
+          <label>Categoría
+            <select id="tarea-categoria" required>
+              <option value="baches">Baches</option>
+              <option value="alumbrado">Alumbrado</option>
+              <option value="basura">Basura</option>
+            </select>
+          </label>
+          <label class="completo">Descripción
+            <textarea id="tarea-descripcion" required minlength="10" maxlength="500" rows="2"></textarea>
+          </label>
+          <label>Ubicación
+            <input id="tarea-ubicacion" required minlength="5" maxlength="150" placeholder="Av. Tulum esq. Uxmal">
+          </label>
+          <label>Estado
+            <select id="tarea-estado">
+              <option value="pendiente">Pendiente</option>
+              <option value="en_progreso">En progreso</option>
+              <option value="resuelta">Resuelta</option>
+            </select>
+          </label>
+          <button type="submit" class="completo">Crear reporte</button>
+        </form>
+      </div>
+
+      <details class="demo">
+        <summary>Pruebas de seguridad (demo)</summary>
+        <p>Provoca los errores para explicar la diferencia entre 401 y 403.</p>
+        <div class="fila">
+          <button type="button" id="probar-401" class="secundario">Pedir tableros sin token (401)</button>
+        </div>
+        <form id="form-403" class="fila">
+          <input id="id-ajeno" type="number" min="1" placeholder="id de un tablero ajeno">
+          <button type="submit" class="secundario">Abrir tablero ajeno (403)</button>
+        </form>
+      </details>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <a href="/docs" target="_blank" rel="noopener">API (/docs)</a> ·
+    <a href="/health" target="_blank" rel="noopener">/health</a>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

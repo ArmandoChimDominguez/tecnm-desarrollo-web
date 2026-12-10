@@ -169,3 +169,58 @@ Se usó un asistente de IA (Claude) para fusionar el repositorio conservando el 
 ### Qué falta para el Hito 4
 
 SPA en `frontend/` (login, lista, formulario y eliminar) consumiendo la API, Dockerfile, demo reproducible y flujo E2E. Preparar el checkpoint de la sesión 35.
+
+---
+
+## Hito 4 · Producto y demo final
+
+**Fecha:** 08/12/2026  
+**Tag:** `v1.0-final`
+
+### Qué se construyó
+
+- **SPA** en `frontend/` (`index.html`, `styles.css`, `app.js`), servida por la misma API en `GET /` y `/static/*`. Una sola página con dos vistas (acceso y aplicación):
+  - Login y registro (el registro inicia sesión automáticamente).
+  - Lista de tableros (zonas) con búsqueda, formulario para crear un tablero.
+  - Al seleccionar un tablero: sus reportes con filtro por estado, formulario para crear un reporte y botón **Eliminar** con `confirm()`.
+  - Mensajes claros para 401 (vuelve al login), 403, 422 (dice qué campo corregir), 404 y 409.
+  - Sección "Pruebas de seguridad (demo)" para provocar un 401 y un 403 en vivo.
+- **Dockerfile** con `python:3.12-slim`, dependencias antes que el código, usuario `appuser` (uid 10001), `HEALTHCHECK` contra `/health` y `start.sh` que migra, siembra (si hay `ADMIN_PASSWORD`) y hace `exec uvicorn --host 0.0.0.0`.
+- **Variables de entorno**: se agregaron `ENTORNO` y `PORT`; `SECRET_KEY` se acepta como alias de `JWT_SECRET_KEY`. En `ENTORNO=prod` la app no arranca sin una clave real.
+- **`/health`** ahora hace `SELECT 1` y responde `{"status","db","version"}`; si la base no responde, 503.
+- **422 con detalles**: `{"error":{"codigo":"DATOS_INVALIDOS","mensaje":...,"detalles":[{"campo","mensaje"}]}}`, sin repetir el valor enviado.
+- **E2E**: `tests/test_e2e.py` recorre los 7 pasos del flujo mínimo contra la API con SQLite real, y `e2e/coleccion_e2e.json` hace lo mismo con Newman contra el servidor corriendo (local o Docker).
+
+### Decisiones
+
+- **Mismo origen para SPA y API.** La SPA se sirve desde FastAPI, así que no depende de CORS (que sigue con lista blanca para otros clientes) y el despliegue es un solo contenedor.
+- **Token en `sessionStorage`**, no en `localStorage`: sobrevive a un recargo de la página pero se borra al cerrar la pestaña. El riesgo que queda es XSS (un script inyectado podría leerlo); por eso **todo** se pinta con `textContent`, nunca con `innerHTML` a partir de datos del usuario. La alternativa más fuerte (cookie `HttpOnly` + CSRF, sesión 29) se dejó fuera por alcance.
+- **Estado + render** (sesión 35): las acciones cambian el estado y vuelven a pintar; nada se borra del DOM a mano. Eliminar un reporte actualiza la lista y el contador del tablero sin recargar.
+- **Una sola función `pedir()`** (sesión 34): agrega el token, revisa `respuesta.ok` (fetch no falla con 4xx/5xx) y convierte el sobre de error en un `ErrorApi` con `status`, `codigo` y `detalles`.
+- **La portada original** (`templates/SITIO/index.html`) se movió de `/` a `/sitio`; el resto de las vistas del proyecto previo siguen en sus rutas.
+
+### Qué aprendí al integrar el frontend
+
+Que el backend "correcto" no basta: la SPA obligó a mejorar el contrato. El 422 genérico del Hito 1 no le servía al usuario, así que se agregaron los `detalles` por campo. También quedó clara la diferencia entre 401 y 403 desde el lado del cliente: el 401 se resuelve volviendo a iniciar sesión; el 403 no, porque el usuario sí está identificado pero el recurso no es suyo.
+
+### Qué problema de despliegue resolví
+
+1. **El contenedor no podía crear la base.** `WORKDIR /app` lo crea root; con `USER appuser`, SQLite no podía escribir `proyecto.db` ni su diario. Se resolvió con `chown appuser:appuser /app /app/data`.
+2. **`start.sh` y Windows.** Al clonar en Windows, Git puede convertir los saltos de línea a CRLF y Linux falla con `/usr/bin/env: 'sh\r'`. Se agregó `.gitattributes` con `*.sh text eol=lf`.
+3. **Las dos vistas se veían juntas.** En el ensayo dentro del contenedor, el login y la aplicación aparecían a la vez: `display: grid` en `.app` anulaba el atributo `hidden`. Se agregó `[hidden] { display: none !important; }`. Lo detectó la prueba con Playwright, no pytest: las pruebas de la API no ven el CSS.
+4. **La migración en el arranque.** El contenedor aplica `alembic upgrade head` antes de levantar uvicorn, así una base nueva (o un volumen vacío) siempre tiene el esquema.
+
+### Qué haría con una semana más (sin implementarlo)
+
+- Editar el estado de un reporte desde la SPA (`PATCH /api/tareas/{id}`) para seguir el flujo pendiente → en progreso → resuelta.
+- Cookie `HttpOnly` + token CSRF en lugar de `sessionStorage`.
+- PostgreSQL en Docker Compose y despliegue en Render con la URL pública.
+- Convertir la prueba de la SPA con Playwright (usada en el ensayo) en parte de la suite y correrla en CI.
+
+### Pruebas
+
+`pytest -q` → **34 passed** (8 + 10 + 12 + 4). Las cuatro nuevas, en `tests/test_e2e.py`: el flujo E2E de 7 pasos, la SPA servida en `/`, `/health` con base de datos y el 422 con detalles.
+
+### Uso de IA
+
+Se usó un asistente de IA (Claude) para proponer la SPA, el Dockerfile, el `start.sh`, el flujo E2E y esta documentación, a partir de lo practicado en los laboratorios 31–40. El equipo revisó el código, ejecutó las pruebas y ensayó la demo antes de crear el tag.

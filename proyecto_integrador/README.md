@@ -17,7 +17,7 @@ Los vecinos reportan problemas de su colonia (baches, alumbrado, basura) y les d
 - Entidad principal: `Tablero` (zona o colonia).
 - Entidad secundaria: `Tarea` (reporte ciudadano), relación 1:N.
 - Usuario: registro, login y rol `user`/`admin` (Hito 2).
-- Interfaz: una SPA con login, lista, formulario y eliminar (Hito 4).
+- Interfaz: una SPA en `frontend/` servida en `/`, con login, lista, formularios y eliminar (Hito 4).
 - Fuera de alcance: subir fotos, mapas, notificaciones y APIs externas.
 
 ## 3. Stack
@@ -26,10 +26,30 @@ Los vecinos reportan problemas de su colonia (baches, alumbrado, basura) y les d
 - Seguridad: bcrypt (hash de contraseñas) + PyJWT (HS256)
 - Base de datos: SQLite (`proyecto.db`) desde el Hito 3; en memoria en los Hitos 1 y 2
 - ORM / migraciones: SQLAlchemy 2.x + Alembic
-- Frontend: HTML, CSS y JavaScript vanilla
-- Pruebas: pytest + TestClient (httpx)
+- Frontend: HTML, CSS y JavaScript vanilla con `fetch` (sin frameworks ni build tools)
+- Contenedor: Docker (`python:3.12-slim`, usuario sin privilegios)
+- Pruebas: pytest + TestClient (httpx) y colección Postman/Newman para el E2E contra el servidor
 
 ## 4. Cómo ejecutarlo
+
+### Opción A · Docker (recomendada para la demo)
+
+```bash
+cp .env.example .env            # edita JWT_SECRET_KEY y, si quieres datos de ejemplo, ADMIN_PASSWORD
+docker build -t reporte-ciudadano .
+docker run --rm -p 8000:8000 --env-file .env reporte-ciudadano
+```
+
+El contenedor aplica la migración (`alembic upgrade head`), crea el admin y 5 reportes de ejemplo si `ADMIN_PASSWORD` tiene valor, y arranca uvicorn en `0.0.0.0:8000` como el usuario `appuser` (no root). El `.env` nunca entra a la imagen (`.dockerignore`).
+
+Con `--rm` la base se pierde al detener el contenedor. Para conservarla, usa un volumen:
+
+```bash
+docker run --rm -p 8000:8000 --env-file .env \
+  -e DATABASE_URL=sqlite:////app/data/proyecto.db -v reporte-datos:/app/data reporte-ciudadano
+```
+
+### Opción B · Local con Python
 
 ```bash
 python -m venv .venv
@@ -43,13 +63,15 @@ uvicorn src.main:app --reload --port 8000
 
 Para revertir el esquema: `alembic downgrade base`.
 
-Abre `http://127.0.0.1:8000/docs`.
+Abre **http://127.0.0.1:8000/** (la SPA) o **http://127.0.0.1:8000/docs** (OpenAPI).
 
 | Variable | Para qué | Si no se define |
 | :--- | :--- | :--- |
-| `JWT_SECRET_KEY` | Firma de los tokens | Se genera una aleatoria al arrancar (los tokens dejan de servir al reiniciar) |
+| `ENTORNO` | `dev`, `test` o `prod` | `dev` (en `prod` la app no arranca sin una clave real) |
+| `PORT` | Puerto de uvicorn (también en Docker) | 8000 |
+| `JWT_SECRET_KEY` (o `SECRET_KEY`) | Firma de los tokens | En `dev` se genera una aleatoria al arrancar (los tokens dejan de servir al reiniciar) |
 | `JWT_EXPIRA_MINUTOS` | Vigencia del token | 30 |
-| `ADMIN_USUARIO` / `ADMIN_PASSWORD` | Administrador inicial | No se crea ningún admin |
+| `ADMIN_USUARIO` / `ADMIN_PASSWORD` | Administrador inicial (y datos de ejemplo en Docker) | No se crea ningún admin |
 | `BCRYPT_COSTO` | Costo de bcrypt | 12 |
 | `DATABASE_URL` | Conexión a la base | `sqlite:///./proyecto.db` |
 | `CORS_ORIGENES` | Lista blanca de orígenes (separados por coma) | `http://127.0.0.1:8000,http://localhost:8000` |
@@ -58,7 +80,7 @@ Abre `http://127.0.0.1:8000/docs`.
 
 ```text
 src/
-├── main.py          # arma la app: CORS, routers, manejadores de error y admin inicial
+├── main.py          # arma la app: CORS, routers, errores, /health, SPA y admin inicial
 ├── seed.py          # datos de ejemplo (python -m src.seed)
 ├── core/            # config, base de datos, seguridad (bcrypt + JWT) y dependencias
 ├── models/          # modelos ORM: Usuario, Tablero, Tarea
@@ -67,6 +89,9 @@ src/
 ├── services/        # reglas de negocio, propiedad y transacciones
 └── routers/         # rutas HTTP: auth, reportes y páginas HTML
 migrations/          # Alembic: versions/0001_esquema_inicial.py
+frontend/            # SPA: index.html, styles.css y app.js (servida en / y /static)
+e2e/                 # colección Postman/Newman del flujo E2E
+Dockerfile, start.sh # imagen y arranque del contenedor
 ```
 
 ### Pruebas
@@ -75,13 +100,38 @@ migrations/          # Alembic: versions/0001_esquema_inicial.py
 pytest -q
 ```
 
-Resultado esperado: **30 passed** (8 del Hito 1 + 10 del Hito 2 + 12 del Hito 3). Las pruebas usan una base SQLite temporal creada con la migración de Alembic.
+Resultado esperado: **34 passed** (8 del Hito 1 + 10 del Hito 2 + 12 del Hito 3 + 4 del Hito 4, incluido el flujo E2E de `tests/test_e2e.py`). Las pruebas usan una base SQLite temporal creada con la migración de Alembic.
 
-## 5. Endpoints (Hito 3)
+### Flujo E2E contra el servidor (Newman, opcional)
+
+Con el servidor corriendo (local o Docker) y Node.js instalado:
+
+```bash
+npx newman run e2e/coleccion_e2e.json -e e2e/entorno_local.json
+```
+
+Recorre registro → login → crear tablero → crear tarea y listar → eliminar → 401 → 403 (11 peticiones, cada una con aserciones sobre el código y el JSON).
+
+## 4.1 Demo (5 minutos)
+
+| Tiempo | Qué se muestra | Dónde |
+| :--- | :--- | :--- |
+| 0:00–0:30 | El problema: vecinos que reportan baches, alumbrado y basura | — |
+| 0:30–1:00 | `/health` (consulta la base) y `/docs` | Navegador |
+| 1:00–2:00 | Registro e inicio de sesión | SPA |
+| 2:00–3:00 | Crear un tablero (zona) y verlo en la lista | SPA |
+| 3:00–3:40 | Crear un reporte y eliminarlo (con confirmación, sin recargar) | SPA |
+| 3:40–4:20 | Provocar 401 y 403 desde "Pruebas de seguridad (demo)" y explicar la diferencia | SPA |
+| 4:20–5:00 | `pytest -q` (34 passed), tag `v1.0-final` y cierre | Terminal / GitHub |
+
+Ambos integrantes hablan al menos una vez.
+
+## 5. Endpoints
 
 | Método | Ruta | Acceso | Respuesta |
 | :--- | :--- | :--- | :--- |
-| GET | `/health` | Público | 200 `{"status":"ok"}` |
+| GET | `/` | Público | SPA (HTML) |
+| GET | `/health` | Público | 200 `{"status":"ok","db":"ok","version":"1.0.0"}` / 503 si la base no responde |
 | POST | `/api/registro` | Público | 201 `{"id","usuario","rol":"user"}` / 409 / 422 |
 | POST | `/api/token` | Público | 200 `{"access_token","token_type","expires_in"}` / 401 |
 | GET | `/api/perfil` | Con token | 200 / 401 |
@@ -94,7 +144,7 @@ Resultado esperado: **30 passed** (8 del Hito 1 + 10 del Hito 2 + 12 del Hito 3)
 | DELETE | `/api/tareas/{id}` | Dueño o admin | 204 (resta 1 a `total_tareas` en la misma transacción) / 403 / 404 |
 
 Sin token o con token inválido → **401** con `WWW-Authenticate: Bearer`; con token pero sin permiso → **403**.  
-Errores con sobre uniforme: `{"error": {"codigo": "...", "mensaje": "..."}}` (`NO_AUTENTICADO`, `SIN_PERMISO`, `RECURSO_NO_ENCONTRADO`, `METODO_NO_PERMITIDO`, `CONFLICTO`, `DATOS_INVALIDOS`, `ERROR_INTERNO` sin trazas).  
+Errores con sobre uniforme: `{"error": {"codigo": "...", "mensaje": "..."}}` (`NO_AUTENTICADO`, `SIN_PERMISO`, `RECURSO_NO_ENCONTRADO`, `METODO_NO_PERMITIDO`, `CONFLICTO`, `DATOS_INVALIDOS`, `ERROR_INTERNO` sin trazas). El 422 incluye `detalles: [{"campo","mensaje"}]` para que la SPA diga qué corregir.  
 CORS: solo los orígenes de `CORS_ORIGENES` reciben `Access-Control-Allow-Origin`.
 
 Ejemplo:
@@ -119,7 +169,7 @@ curl -G http://127.0.0.1:8000/api/tableros/buscar -H "Authorization: Bearer $TOK
 | 1. Contrato y mock | 10 | `v0.1-hito1` | [x] Código y 8 pruebas |
 | 2. Capas y seguridad | 20 | `v0.2-hito2` | [x] Capas, JWT, roles y 10 pruebas |
 | 3. Persistencia y OWASP | 30 | `v0.3-hito3` | [x] SQLite, Alembic, transacción, SQLi/CORS y 12 pruebas |
-| 4. Producto | 40 | `v1.0-final` | [ ] |
+| 4. Producto | 40 | `v1.0-final` | [x] SPA, Dockerfile, variables de entorno, E2E y demo |
 
 ## 7. Documentos
 
@@ -127,6 +177,7 @@ curl -G http://127.0.0.1:8000/api/tableros/buscar -H "Authorization: Bearer $TOK
 - [Acuerdo de equipo](docs/equipo.md)
 - [Decisiones por hito](docs/decisiones.md)
 - [Checkpoint 1](docs/checkpoint-01.md)
+- [Checkpoint 3](docs/checkpoint-03.md)
 
 ## 8. IA y autoría
 

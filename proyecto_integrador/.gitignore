@@ -9,3 +9,6 @@ __pycache__/
 # Hito 3: la base de datos local no se sube
 *.db
 *.sqlite3
+
+# Hito 4: volumen local de datos
+data/

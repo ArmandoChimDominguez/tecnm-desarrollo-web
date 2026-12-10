@@ -1,0 +1,135 @@
+{
+  "info": {
+    "name": "Reporte Ciudadano · E2E (Hito 4)",
+    "description": "registro -> login -> crear tablero -> crear tarea y listar -> eliminar -> 401 -> 403. Requiere el servidor corriendo (local o Docker).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [{"listen": "prerequest", "script": {"type": "text/javascript", "exec": [
+    "// Usuarios únicos en cada corrida para que el registro siempre dé 201",
+    "if (!pm.collectionVariables.get('sufijo')) { pm.collectionVariables.set('sufijo', Date.now().toString(36)); }"
+  ]}}],
+  "item": [
+    {
+      "name": "01 registro",
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('201 y usuario creado', () => {",
+        "  pm.response.to.have.status(201);",
+        "  pm.expect(pm.response.json().usuario).to.eql('ana_' + pm.collectionVariables.get('sufijo'));",
+        "  pm.expect(pm.response.json()).to.not.have.property('password');",
+        "});"
+      ]}}],
+      "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"usuario\": \"ana_{{sufijo}}\", \"password\": \"secreta123\"}"},
+        "url": "{{base_url}}/api/registro"}
+    },
+    {
+      "name": "02 login",
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('200 y token', () => {",
+        "  pm.response.to.have.status(200);",
+        "  pm.expect(pm.response.json().access_token).to.be.a('string');",
+        "});",
+        "pm.environment.set('token', pm.response.json().access_token);"
+      ]}}],
+      "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"usuario\": \"ana_{{sufijo}}\", \"password\": \"secreta123\"}"},
+        "url": "{{base_url}}/api/token"}
+    },
+    {
+      "name": "03 crear tablero",
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('201 y contador en 0', () => {",
+        "  pm.response.to.have.status(201);",
+        "  pm.expect(pm.response.json().total_tareas).to.eql(0);",
+        "});",
+        "pm.environment.set('tablero_id', pm.response.json().id);"
+      ]}}],
+      "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
+        "body": {"mode": "raw", "raw": "{\"nombre\": \"Colonia Centro\"}"},
+        "url": "{{base_url}}/api/tableros"}
+    },
+    {
+      "name": "04 crear tarea",
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('201 y pertenece al tablero', () => {",
+        "  pm.response.to.have.status(201);",
+        "  pm.expect(pm.response.json().tablero_id).to.eql(pm.environment.get('tablero_id'));",
+        "});",
+        "pm.environment.set('tarea_id', pm.response.json().id);"
+      ]}}],
+      "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
+        "body": {"mode": "raw", "raw": "{\"titulo\": \"Bache en avenida principal\", \"descripcion\": \"Bache profundo frente al parque, riesgo para motociclistas.\", \"categoria\": \"baches\", \"ubicacion\": \"Av. Tulum esq. Uxmal\"}"},
+        "url": "{{base_url}}/api/tableros/{{tablero_id}}/tareas"}
+    },
+    {
+      "name": "05 listar tareas",
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('200 con la tarea', () => {",
+        "  pm.response.to.have.status(200);",
+        "  pm.expect(pm.response.json().tareas.map(t => t.id)).to.include(pm.environment.get('tarea_id'));",
+        "});"
+      ]}}],
+      "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+        "url": "{{base_url}}/api/tableros/{{tablero_id}}/tareas"}
+    },
+    {
+      "name": "06 eliminar tarea",
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('204 sin cuerpo', () => pm.response.to.have.status(204));"
+      ]}}],
+      "request": {"method": "DELETE", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+        "url": "{{base_url}}/api/tareas/{{tarea_id}}"}
+    },
+    {
+      "name": "07 lista sin la tarea",
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('200 y lista vacía', () => {",
+        "  pm.response.to.have.status(200);",
+        "  pm.expect(pm.response.json().tareas).to.eql([]);",
+        "});"
+      ]}}],
+      "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+        "url": "{{base_url}}/api/tableros/{{tablero_id}}/tareas"}
+    },
+    {
+      "name": "08 sin token",
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('401 con sobre de error', () => {",
+        "  pm.response.to.have.status(401);",
+        "  pm.expect(pm.response.json().error.codigo).to.eql('NO_AUTENTICADO');",
+        "});"
+      ]}}],
+      "request": {"method": "GET", "header": [], "url": "{{base_url}}/api/tableros/{{tablero_id}}/tareas"}
+    },
+    {
+      "name": "09 registro de otro usuario",
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('201', () => pm.response.to.have.status(201));"
+      ]}}],
+      "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"usuario\": \"beto_{{sufijo}}\", \"password\": \"secreta123\"}"},
+        "url": "{{base_url}}/api/registro"}
+    },
+    {
+      "name": "10 login de otro usuario",
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('200 y token', () => pm.response.to.have.status(200));",
+        "pm.environment.set('token_ajeno', pm.response.json().access_token);"
+      ]}}],
+      "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"usuario\": \"beto_{{sufijo}}\", \"password\": \"secreta123\"}"},
+        "url": "{{base_url}}/api/token"}
+    },
+    {
+      "name": "11 recurso ajeno",
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('403 sin permiso', () => {",
+        "  pm.response.to.have.status(403);",
+        "  pm.expect(pm.response.json().error.codigo).to.eql('SIN_PERMISO');",
+        "});"
+      ]}}],
+      "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token_ajeno}}"}],
+        "url": "{{base_url}}/api/tableros/{{tablero_id}}/tareas"}
+    }
+  ]
+}

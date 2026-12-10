@@ -1,4 +1,7 @@
-"""Páginas HTML del sitio ciudadano y del panel (vistas del proyecto original)."""
+"""Páginas HTML del sitio ciudadano y del panel (vistas del proyecto original).
+
+Desde el Hito 4, "/" es la SPA (frontend/); la portada original queda en /sitio.
+"""
 from pathlib import Path
 
 from fastapi import APIRouter, Request
@@ -11,7 +14,7 @@ router = APIRouter(include_in_schema=False)
 
 # ruta -> plantilla
 PAGINAS = {
-    "/": "SITIO/index.html",
+    "/sitio": "SITIO/index.html",
     "/reportar": "SITIO/reportar.html",
     "/mis-reportes": "SITIO/mis_reportes.html",
     "/detalle-reporte": "SITIO/detalle_reporte.html",

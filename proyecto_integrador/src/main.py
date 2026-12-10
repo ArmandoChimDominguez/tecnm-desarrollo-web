@@ -5,21 +5,27 @@ Capas:  routers (HTTP)  ->  services (reglas)  ->  repositories (SQLAlchemy)  ->
 """
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from src.core import config, database
+from src.core.dependencies import get_db
 from src.repositories.sql import RepositorioUsuarios
 from src.routers import auth, paginas, reportes
 from src.services.auth_service import AuthService
 from src.services.errores import Conflicto, CredencialesInvalidas, ErrorDominio, NoEncontrado, SinPermiso
 
 log = logging.getLogger("reporte_ciudadano")
+FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
 
 
 # ==========================================
@@ -44,7 +50,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="Sistema de Reporte Ciudadano",
-    version="0.3.0",
+    version=config.VERSION,
     description="API para organizar y dar seguimiento a reportes ciudadanos.",
     lifespan=lifespan,
 )
@@ -93,10 +99,16 @@ async def manejar_error_http(request, exc):
 
 @app.exception_handler(RequestValidationError)
 async def manejar_error_validacion(request, exc):
+    # Se indica QUÉ campo falló (para que la SPA lo muestre), sin repetir el valor enviado
+    detalles = [
+        {"campo": ".".join(str(parte) for parte in error["loc"] if parte != "body"), "mensaje": error["msg"]}
+        for error in exc.errors()
+    ]
     return JSONResponse(
         status_code=422,
         content={"error": {"codigo": "DATOS_INVALIDOS",
-                           "mensaje": "Los datos enviados no cumplen con las validaciones."}},
+                           "mensaje": "Los datos enviados no cumplen con las validaciones.",
+                           "detalles": detalles}},
     )
 
 
@@ -127,6 +139,25 @@ app.include_router(paginas.router)
 
 
 @app.get("/health", tags=["sistema"])
-def health():
-    return {"status": "ok"}
+def health(db: Session = Depends(get_db)):
+    """Readiness barato: un SELECT 1 a la base. Si falla, 503 (el proceso vive pero no puede atender)."""
+    try:
+        db.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        log.exception("Healthcheck: la base de datos no responde")
+        return JSONResponse(status_code=503,
+                            content={"status": "error", "db": "error", "version": config.VERSION})
+    return {"status": "ok", "db": "ok", "version": config.VERSION}
+
+
+# ==========================================
+# SPA (Hito 4): mismo origen que la API, así que no necesita CORS
+# ==========================================
+
+@app.get("/", include_in_schema=False)
+def spa():
+    return FileResponse(FRONTEND / "index.html")
+
+
+app.mount("/static", StaticFiles(directory=FRONTEND), name="static")
 

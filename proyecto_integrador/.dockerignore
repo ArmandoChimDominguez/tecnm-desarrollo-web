@@ -1,0 +1,18 @@
+# Lo que NO entra al contexto de construcción ni a la imagen
+.git
+.gitignore
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite3
+data/
+.vscode/
+.idea/
+Dockerfile
+.dockerignore
