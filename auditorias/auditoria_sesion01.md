@@ -91,9 +91,24 @@ def eco(datos: Mensaje):
 ## 4. Fase 3: El Auditor (Resultados del Test Harness HTTP)
 *Pruebas ejecutadas:* Pruebas de códigos de estado HTTP 200, 400 y 422
 
-* [ *] Respuestas semánticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
-* [ *] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
-* [* ] Encabezados `Content-Type: application/json` correctamente configurados.
+* ✅ Respuestas semánticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
+* ✅ No existen respuestas HTTP `500 Internal Server Error` no capturadas.
+* ✅ Encabezados `Content-Type: application/json` correctamente configurados.
+## Verificación del Resultado
+
+```text
+==============================================================================
+VERIFICACIÓN DEL RESULTADO · 4 casos · app.py
+==============================================================================
+
+✅ 01. El servidor está vivo y responde JSON
+✅ 02. El eco devuelve el mensaje recibido
+✅ 03. Un JSON roto no tumba el servidor
+✅ 04. El método incorrecto se rechaza con 405
+
+------------------------------------------------------------------------------
+RESULTADO: 4/4 casos correctos. ¡Resultado logrado!
+```
 
    
 
