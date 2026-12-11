@@ -1,0 +1,21 @@
+]633;E;echo "whoami:";3b22a036-67f6-4188-bc1d-71fd000da78b]633;Cwhoami:
+appuser
+
+ls -a /app:
+.
+..
+.env.example
+.gitattributes
+GUIA.md
+README.md
+alembic.ini
+data
+docs
+e2e
+frontend
+migrations
+requirements.txt
+src
+start.sh
+templates
+tests

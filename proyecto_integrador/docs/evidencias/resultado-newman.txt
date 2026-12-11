@@ -1,0 +1,67 @@
+newman
+
+Reporte Ciudadano · E2E (Hito 4)
+
+→ 01 registro
+  POST http://127.0.0.1:8000/api/registro [201 Created, 190B, 430ms]
+  ✓  201 y usuario creado
+
+→ 02 login
+  POST http://127.0.0.1:8000/api/token [200 OK, 358B, 388ms]
+  ✓  200 y token
+
+→ 03 crear tablero
+  POST http://127.0.0.1:8000/api/tableros [201 Created, 229B, 34ms]
+  ✓  201 y contador en 0
+
+→ 04 crear tarea
+  POST http://127.0.0.1:8000/api/tableros/7/tareas [201 Created, 359B, 23ms]
+  ✓  201 y pertenece al tablero
+
+→ 05 listar tareas
+  GET http://127.0.0.1:8000/api/tableros/7/tareas [200 OK, 367B, 32ms]
+  ✓  200 con la tarea
+
+→ 06 eliminar tarea
+  DELETE http://127.0.0.1:8000/api/tareas/2 [204 No Content, 95B, 45ms]
+  ✓  204 sin cuerpo
+
+→ 07 lista sin la tarea
+  GET http://127.0.0.1:8000/api/tableros/7/tareas [200 OK, 152B, 12ms]
+  ✓  200 y lista vacía
+
+→ 08 sin token
+  GET http://127.0.0.1:8000/api/tableros/7/tareas [401 Unauthorized, 251B, 11ms]
+  ✓  401 con sobre de error
+
+→ 09 registro de otro usuario
+  POST http://127.0.0.1:8000/api/registro [201 Created, 191B, 482ms]
+  ✓  201
+
+→ 10 login de otro usuario
+  POST http://127.0.0.1:8000/api/token [200 OK, 358B, 524ms]
+  ✓  200 y token
+
+→ 11 recurso ajeno
+  GET http://127.0.0.1:8000/api/tableros/7/tareas [403 Forbidden, 230B, 7ms]
+  ✓  403 sin permiso
+
+┌─────────────────────────┬────────────────────┬───────────────────┐
+│                         │           executed │            failed │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              iterations │                  1 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│                requests │                 11 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│            test-scripts │                 11 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│      prerequest-scripts │                 11 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              assertions │                 11 │                 0 │
+├─────────────────────────┴────────────────────┴───────────────────┤
+│ total run duration: 2.5s                                         │
+├──────────────────────────────────────────────────────────────────┤
+│ total data received: 1.23kB (approx)                             │
+├──────────────────────────────────────────────────────────────────┤
+│ average response time: 180ms [min: 7ms, max: 524ms, s.d.: 210ms] │
+└──────────────────────────────────────────────────────────────────┘
