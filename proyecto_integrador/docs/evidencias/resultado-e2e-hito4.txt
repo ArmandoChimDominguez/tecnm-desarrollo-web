@@ -1,0 +1,26 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0 -- /home/codespace/.python/current/bin/python
+cachedir: .pytest_cache
+rootdir: /workspaces/tecnm-desarrollo-web/proyecto_integrador
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collecting ... collected 4 items
+
+tests/test_e2e.py::test_flujo_e2e_completo PASSED                        [ 25%]
+tests/test_e2e.py::test_spa_se_sirve_en_la_raiz PASSED                   [ 50%]
+tests/test_e2e.py::test_health_consulta_la_base PASSED                   [ 75%]
+tests/test_e2e.py::test_422_explica_que_campo_fallo PASSED               [100%]
+
+=============================== warnings summary ===============================
+../../../usr/local/python/3.14.2/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /usr/local/python/3.14.2/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_e2e.py::test_flujo_e2e_completo
+tests/test_e2e.py::test_spa_se_sirve_en_la_raiz
+tests/test_e2e.py::test_health_consulta_la_base
+tests/test_e2e.py::test_422_explica_que_campo_fallo
+  /usr/local/python/3.14.2/lib/python3.14/site-packages/alembic/config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 4 passed, 5 warnings in 0.32s =========================
