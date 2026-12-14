@@ -14,6 +14,8 @@
 | :--- | :--- | :--- | :--- |
 | Pedro Pablo Pool Ché | Backend y datos | Pruebas / documentación | `XxZoroxX10` |
 | Armando Chim Dominguez (`BrokeniGS`) | Frontend y calidad | Backend / integración | `BrokeniGS` |
+| Alejandro Mora San Juan | Documentación | Apoyo en pruebas | `AlexMora15` |
+
 
 Ambos deben poder explicar todo el proyecto.
 
